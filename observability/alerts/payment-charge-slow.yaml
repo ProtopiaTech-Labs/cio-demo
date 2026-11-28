@@ -1,0 +1,43 @@
+groups:
+  - name: payment-charge-slow
+    interval: 1m
+    rules:
+      # Cause alert for incident #111: charging a card got slow (p95 of the payment
+      # service Charge server span). Baseline p95 0.12-0.50 s; during #111 0.99 s.
+      - uid: payment-charge-slow
+        title: PaymentChargeSlow
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |-
+                histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{k8s_namespace_name="${NAMESPACE}", service_name="payment", span_kind="SPAN_KIND_SERVER", span_name="grpc.oteldemo.PaymentService/Charge"}[5m]))) or vector(0)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.8
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Charging a card is slow
+          description: "p95 of PaymentService/Charge in ${NAMESPACE} is {{ humanizeDuration $values.A.Value }} (5m)."
+        notification_settings:
+          receiver: platform-alertmanager
