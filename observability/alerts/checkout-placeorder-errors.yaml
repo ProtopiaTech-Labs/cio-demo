@@ -1,0 +1,48 @@
+groups:
+  - name: checkout-placeorder-errors
+    interval: 1m
+    rules:
+      # Cause signal (incident #147): the checkout PlaceOrder server span fails, e.g.
+      # a client deadline on GetCart shorter than cart latency. Closer to the cause
+      # than the frontend CheckoutFailing symptom alert.
+      - uid: checkout-placeorder-errors
+        title: CheckoutPlaceOrderErrors
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |-
+                (
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_SERVER", span_name="oteldemo.CheckoutService/PlaceOrder", status_code="STATUS_CODE_ERROR"}[5m]))
+                  /
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_SERVER", span_name="oteldemo.CheckoutService/PlaceOrder"}[5m]))
+                ) or vector(0)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.05
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Checkout PlaceOrder fails
+          description: "{{ humanizePercentage $values.A.Value }} of PlaceOrder server spans in ${NAMESPACE} end with an error (5m)."
+        notification_settings:
+          receiver: platform-alertmanager
