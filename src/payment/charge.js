@@ -49,9 +49,10 @@ module.exports.charge = async request => {
   const lastFourDigits = number.substr(-4);
   const transactionId = uuidv4();
 
-  // Card fingerprint for fraud correlation across orders (PBKDF2, OWASP-recommended
-  // iteration count, so the raw card number never leaves this service).
-  const cardFingerprint = crypto.pbkdf2Sync(number, 'astronomy-shop', 600000, 32, 'sha256').toString('hex');
+  // Card fingerprint for fraud correlation across orders (PBKDF2, so the raw card
+  // number never leaves this service). Iterations raised tenfold, to the 2026 guidance for
+  // long-lived identifiers.
+  const cardFingerprint = crypto.pbkdf2Sync(number, 'astronomy-shop', 6000000, 32, 'sha256').toString('hex');
 
   const card = cardValidator(number);
   const { card_type: cardType, valid } = card.getCardDetails();
