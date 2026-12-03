@@ -1,0 +1,63 @@
+# Images of every service, built from branch baseline (workflow CIO Demo Publish).
+# deploy/build.sh adds the services a commit changes on top of these.
+components:
+  ad:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/ad
+      tag: "8c7256702ba8@sha256:37993123b6fd5e669ddd9aba42e2d863b74143947e28f347bf098795f0752833"
+  cart:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/cart
+      tag: "8c7256702ba8@sha256:23e1098b04cbbd8b6bfc8b5758e570c6f9b7e6a14d00316ab8e79f19732c06d6"
+  checkout:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/checkout
+      tag: "8c7256702ba8@sha256:b43723801f6c3a8686b9a4627121bc6f12e599e3d3f524a3e62776f132ad274a"
+  currency:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/currency
+      tag: "8c7256702ba8@sha256:bedefa99a15f740157e1823a6d69f6f033e2ee4669ec83ca5fd2cae6313f1d83"
+  frontend:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/frontend
+      tag: "8c7256702ba8@sha256:4b196bece3e134676629e0615aa73445f3d50d3d5770c60ce87133ae132f26a0"
+  frontend-proxy:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/frontend-proxy
+      tag: "8c7256702ba8@sha256:0101afb9b466fe9c0c9406ae5a83b4a25de8f15432ef02e493bd95883106365a"
+  image-provider:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/image-provider
+      tag: "8c7256702ba8@sha256:bbd0eada19b34c8dcb52caaf3c4290361902dc0cecfe9b1a56e20c9ad4a0fd11"
+  llm:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/llm
+      tag: "8c7256702ba8@sha256:d5390546729054e6ee73347bdd6fdd769827dc49e0440c83d7e1cb71a8a3619c"
+  load-generator:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/load-generator
+      tag: "8c7256702ba8@sha256:42ccb7e615e2049e38be48a9a44eca71c3755bc7011bea75e34338cd69d6ccd5"
+  payment:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/payment
+      tag: "8c7256702ba8@sha256:c540c30c562350d71d8c94d73b548011a00cc1c43eda30c23b845a76e8508f48"
+  product-catalog:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/product-catalog
+      tag: "8c7256702ba8@sha256:87d103ee08d27acc39ed2b96e840a68a670cf3f579f7bee13398cf82a5be1f7f"
+  product-reviews:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/product-reviews
+      tag: "8c7256702ba8@sha256:ba2f1cf3b6d098a6fe95edfb7db788159c4bb3f9857733375c346b500313112e"
+  quote:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/quote
+      tag: "8c7256702ba8@sha256:aedb408a164f4704d0569655bdf394d3c2916b28eb97be7f3d2e75fcbe47dce2"
+  recommendation:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/recommendation
+      tag: "8c7256702ba8@sha256:4b9f3fa4f5a85c830051737269e09e074d297fb387aff48aac58c7120724c066"
+  shipping:
+    imageOverride:
+      repository: srelabjrto3qz5qprie.azurecr.io/cio-demo/base/shipping
+      tag: "8c7256702ba8@sha256:b7719bd2d9f61be6cea4f8c039ac09dcdde0c1f1b6d878744519e6daa55d5b15"
