@@ -1,0 +1,53 @@
+name: Incident outcome
+
+# What happened to an incident after the agent handed it over, as a span on the
+# incident's trace (deploy/incident-outcome.py): closed as fixed or not, the agent's fix
+# PR merged as it was or changed by people, time to rollback, fix and close, and a
+# person's verdict on the diagnosis (labels rca:trafna / rca:chybiona). The status
+# dashboard in Grafana (folder sre-agent, Inwestygacje) shows it in the incident's row.
+#
+# Runs when an issue of the agent is closed, and again when a verdict label is set or
+# removed on a closed one; by hand for any issue (workflow_dispatch). Only reads GitHub:
+# the token can read issues and pull requests, nothing else. The issue events run this
+# file from main, never from a pull request.
+
+on:
+  issues:
+    types: [closed, labeled, unlabeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Incident issue number
+        required: true
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: incident-outcome-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  outcome:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.issue.user.login == 'protopia-sre-agent[bot]' &&
+       (github.event.action == 'closed' ||
+        (github.event.issue.state == 'closed' && startsWith(github.event.label.name, 'rca:'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy/incident-outcome.py
+          sparse-checkout-cone-mode: false
+      - name: Outcome span
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          OTLP_URL: ${{ vars.OTLP_URL || 'https://otlp.workshop2.indexoutofrange.com' }}
+          TRIGGER: ${{ github.event_name }}:${{ github.event.action }}:${{ github.event.label.name }}
+        run: python3 deploy/incident-outcome.py
