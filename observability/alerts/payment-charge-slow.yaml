@@ -1,0 +1,43 @@
+groups:
+  - name: payment-charge-slow
+    interval: 1m
+    rules:
+      # Cause alert (incident #372): payment Charge got slow because a synchronous
+      # pbkdf2Sync blocked the Node.js event loop. Baseline p95 0.12-0.23 s (2026-12-03).
+      - uid: payment-charge-slow
+        title: PaymentChargeSlow
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |-
+                histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{k8s_namespace_name="${NAMESPACE}", service_name="payment", span_kind="SPAN_KIND_SERVER", span_name="grpc.oteldemo.PaymentService/Charge"}[5m]))) or vector(0)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 1
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Payment Charge is slow
+          description: "p95 of payment Charge in ${NAMESPACE} is {{ humanizeDuration $values.A.Value }} (5m)."
+        notification_settings:
+          receiver: platform-alertmanager
