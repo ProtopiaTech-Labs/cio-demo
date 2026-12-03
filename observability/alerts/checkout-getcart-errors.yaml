@@ -1,0 +1,46 @@
+groups:
+  - name: checkout-getcart-errors
+    interval: 1m
+    rules:
+      # Cause alert for #361: checkout calls cart GetCart and the call fails
+      # (e.g. DeadlineExceeded from a too short client deadline). Error ratio of the
+      # checkout client span oteldemo.CartService/GetCart.
+      - uid: checkout-getcart-errors
+        title: CheckoutGetCartErrors
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |-
+                (
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_CLIENT", span_name="oteldemo.CartService/GetCart", status_code="STATUS_CODE_ERROR"}[2m]))
+                  /
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_CLIENT", span_name="oteldemo.CartService/GetCart"}[2m]))
+                ) or vector(0)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.05
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Checkout cannot read the cart (GetCart errors)
+          description: "{{ humanizePercentage $values.A.Value }} of GetCart calls from checkout in ${NAMESPACE} fail (2m)."
