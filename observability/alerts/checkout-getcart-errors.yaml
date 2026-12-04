@@ -1,0 +1,47 @@
+groups:
+  - name: checkout-getcart-errors
+    interval: 1m
+    rules:
+      # Cause alert (incident #424): checkout calls to cart GetCart fail on the client
+      # side (e.g. a too short deadline: context deadline exceeded) while cart answers.
+      - uid: checkout-getcart-errors
+        title: CheckoutGetCartErrors
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: |-
+                (
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_CLIENT", span_name="oteldemo.CartService/GetCart", status_code="STATUS_CODE_ERROR"}[5m]))
+                  /
+                  sum(rate(traces_spanmetrics_calls_total{k8s_namespace_name="${NAMESPACE}", service_name="checkout", span_kind="SPAN_KIND_CLIENT", span_name="oteldemo.CartService/GetCart"}[5m]))
+                ) or vector(0)
+              instant: true
+              range: false
+              editorMode: code
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params:
+                      - 0.05
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: warning
+        annotations:
+          summary: Checkout cannot read the cart (GetCart client errors)
+          description: '{{ humanizePercentage $values.A.Value }} of checkout GetCart calls in ${NAMESPACE} fail (5m).'
+        notification_settings:
+          receiver: platform-alertmanager
